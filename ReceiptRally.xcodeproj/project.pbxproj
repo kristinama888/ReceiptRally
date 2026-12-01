@@ -6,6 +6,13 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		6F17877430BD064300E546F5 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 6F17877330BD064300E546F5 /* FirebaseAuth */; };
+		6F17877630BD064300E546F5 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 6F17877530BD064300E546F5 /* FirebaseFirestore */; };
+		6F17877830BD064300E546F5 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 6F17877730BD064300E546F5 /* FirebaseStorage */; };
+		6F17877B30BD06D900E546F5 /* GooglePlacesSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 6F17877A30BD06D900E546F5 /* GooglePlacesSwift */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		6F17874430BCD69E00E546F5 /* ReceiptRally.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ReceiptRally.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -22,6 +29,10 @@
 		6F17874130BCD69E00E546F5 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				6F17877430BD064300E546F5 /* FirebaseAuth in Frameworks */,
+				6F17877630BD064300E546F5 /* FirebaseFirestore in Frameworks */,
+				6F17877830BD064300E546F5 /* FirebaseStorage in Frameworks */,
+				6F17877B30BD06D900E546F5 /* GooglePlacesSwift in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -60,6 +71,12 @@
 				6F17874630BCD69E00E546F5 /* ReceiptRally */,
 			);
 			name = ReceiptRally;
+			packageProductDependencies = (
+				6F17877330BD064300E546F5 /* FirebaseAuth */,
+				6F17877530BD064300E546F5 /* FirebaseFirestore */,
+				6F17877730BD064300E546F5 /* FirebaseStorage */,
+				6F17877A30BD06D900E546F5 /* GooglePlacesSwift */,
+			);
 			productName = ReceiptRally;
 			productReference = 6F17874430BCD69E00E546F5 /* ReceiptRally.app */;
 			productType = "com.apple.product-type.application";
@@ -88,6 +105,10 @@
 			);
 			mainGroup = 6F17873B30BCD69E00E546F5;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				6F17877230BD064300E546F5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				6F17877930BD06D900E546F5 /* XCRemoteSwiftPackageReference "ios-places-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 6F17874530BCD69E00E546F5 /* Products */;
 			projectDirPath = "";
@@ -320,6 +341,48 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		6F17877230BD064300E546F5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.2.0;
+			};
+		};
+		6F17877930BD06D900E546F5 /* XCRemoteSwiftPackageReference "ios-places-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googlemaps/ios-places-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.4.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		6F17877330BD064300E546F5 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6F17877230BD064300E546F5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		6F17877530BD064300E546F5 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6F17877230BD064300E546F5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		6F17877730BD064300E546F5 /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6F17877230BD064300E546F5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
+		};
+		6F17877A30BD06D900E546F5 /* GooglePlacesSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6F17877930BD06D900E546F5 /* XCRemoteSwiftPackageReference "ios-places-sdk" */;
+			productName = GooglePlacesSwift;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 6F17873C30BCD69E00E546F5 /* Project object */;
 	validationLevel = 1;

@@ -6,10 +6,72 @@
 //
 
 import SwiftUI
+import FirebaseAuth
 
+// A plop-in login screen for email / password sign-in with Firebase Authentication.
+// It does not open the next screen itself. ContentView is listening to Firebase and
+// switches screens as soon as a sign up or log in succeeds.
 struct LoginView: View {
+    @State private var email = ""
+    @State private var password = ""
+    @State private var alertMessage = ""
+    @State private var alertIsPresented = false
+
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        VStack {
+            Image("logo") // add an image named "logo" to the Assets catalog
+                .resizable()
+                .scaledToFit()
+
+            TextField("email", text: $email)
+                .keyboardType(.emailAddress)
+                .textInputAutocapitalization(.never) // do not capitalize the first letter of an email
+                .autocorrectionDisabled()
+
+            SecureField("password (6 or more characters)", text: $password) // a TextField that hides what is typed
+
+            HStack {
+                Button("Sign Up") {
+                    signUp()
+                }
+                Button("Log In") {
+                    logIn()
+                }
+            }
+            .buttonStyle(.glassProminent)
+            .disabled(email.isEmpty || password.count < 6) // Firebase requires at least 6 characters
+            .padding(.top)
+        }
+        .textFieldStyle(.roundedBorder)
+        .font(.title2)
+        .padding()
+        .alert(alertMessage, isPresented: $alertIsPresented) { // a pop-up message, shown when alertIsPresented is true
+            Button("OK") { }
+        }
+    }
+
+    func signUp() {
+        Task {
+            do {
+                try await Auth.auth().createUser(withEmail: email, password: password) // creates the account AND signs in
+            } catch {
+                print("😡 ERROR: Sign up failed for \(email). \(error.localizedDescription)")
+                alertMessage = "Sign up failed. \(error.localizedDescription)"
+                alertIsPresented = true
+            }
+        }
+    }
+
+    func logIn() {
+        Task {
+            do {
+                try await Auth.auth().signIn(withEmail: email, password: password)
+            } catch {
+                print("😡 ERROR: Log in failed for \(email). \(error.localizedDescription)")
+                alertMessage = "Log in failed. \(error.localizedDescription)"
+                alertIsPresented = true
+            }
+        }
     }
 }
 
