@@ -13,18 +13,29 @@ struct StoreSpending: Identifiable {
     var totalAmount: Double
 }
 
+struct StoreCluster: Identifiable {
+    var id: String // the merged store names, sorted and joined — stable across recomputations
+    var coordinate: CLLocationCoordinate2D
+    var totalAmount: Double
+}
+
 struct PurchaseMapView: View {
     @FirestoreQuery(collectionPath: "purchases") private var purchases: [Purchase]
     @State private var cameraPosition: MapCameraPosition = .automatic
+    @State private var visibleRegion: MKCoordinateRegion? // the part of the map currently on screen
 
     var body: some View {
         NavigationStack {
             Map(position: $cameraPosition) {
-                ForEach(storeSpending) { store in
-                    Annotation(store.id, coordinate: store.coordinate) {
-                        storeBubble(store)
+                ForEach(storeClusters) { cluster in
+                    Annotation(cluster.totalAmount.formatted(.currency(code: "USD")), coordinate: cluster.coordinate) {
+                        storeBubble(cluster)
                     }
                 }
+                .annotationTitles(.hidden) // the title above is for VoiceOver only; the price is already inside storeBubble
+            }
+            .onMapCameraChange(frequency: .continuous) { context in
+                visibleRegion = context.region
             }
             .toolbar {
                 ToolbarItem(placement: .principal) {
@@ -39,9 +50,9 @@ struct PurchaseMapView: View {
         }
     }
 
-    func storeBubble(_ store: StoreSpending) -> some View {
+    func storeBubble(_ cluster: StoreCluster) -> some View {
         return VStack(spacing: 0) {
-            Text(store.totalAmount, format: .currency(code: "USD"))
+            Text(cluster.totalAmount, format: .currency(code: "USD"))
                 .font(.caption)
                 .bold()
                 .foregroundStyle(.black)
@@ -70,6 +81,43 @@ struct PurchaseMapView: View {
             totalsByStore[purchase.storeName] = entry
         }
         return Array(totalsByStore.values)
+    }
+
+    var storeClusters: [StoreCluster] {
+        var clusters = storeSpending.map { store in
+            return StoreCluster(id: store.id, coordinate: store.coordinate, totalAmount: store.totalAmount)
+        }
+        guard let span = visibleRegion?.span else {
+            return clusters // the map hasn't reported its zoom level yet, so show one bubble per store
+        }
+        let mergeDistance = max(span.latitudeDelta, span.longitudeDelta) * 0.06 // about one bubble-width on screen
+        while let pair = firstMergeablePair(in: clusters, within: mergeDistance) {
+            let first = clusters[pair.0]
+            let second = clusters[pair.1]
+            let mergedCoordinate = CLLocationCoordinate2D(
+                latitude: (first.coordinate.latitude + second.coordinate.latitude) / 2,
+                longitude: (first.coordinate.longitude + second.coordinate.longitude) / 2
+            )
+            let mergedID = [first.id, second.id].sorted().joined(separator: "+")
+            clusters[pair.0] = StoreCluster(id: mergedID, coordinate: mergedCoordinate, totalAmount: first.totalAmount + second.totalAmount)
+            clusters.remove(at: pair.1)
+        }
+        return clusters
+    }
+
+    // Finds the first two clusters closer together than mergeDistance, so storeClusters can combine them.
+    func firstMergeablePair(in clusters: [StoreCluster], within mergeDistance: Double) -> (Int, Int)? {
+        for i in clusters.indices {
+            for j in clusters.indices where j > i {
+                let latDifference = clusters[i].coordinate.latitude - clusters[j].coordinate.latitude
+                let lonDifference = clusters[i].coordinate.longitude - clusters[j].coordinate.longitude
+                let distance = (latDifference * latDifference + lonDifference * lonDifference).squareRoot()
+                if distance < mergeDistance {
+                    return (i, j)
+                }
+            }
+        }
+        return nil
     }
 }
 

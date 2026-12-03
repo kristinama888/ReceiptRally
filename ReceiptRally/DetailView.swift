@@ -147,6 +147,11 @@ struct DetailView: View {
                     isUploading = false
                     return
                 }
+                // Part 7: read the receipt's text with Vision, then fill in the total if we found one
+                let lines = await getText(from: data)
+                if let total = findTotal(in: lines) {
+                    purchase.amount = total
+                }
                 // Each photo gets its own file name inside a "purchases" folder in Cloud Storage
                 let photoReference = Storage.storage().reference().child("purchases/\(UUID().uuidString).jpg")
                 let _ = try await photoReference.putDataAsync(data) // upload, and wait until it finishes
