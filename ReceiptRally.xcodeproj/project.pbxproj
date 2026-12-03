@@ -11,10 +11,12 @@
 		6F17877630BD064300E546F5 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 6F17877530BD064300E546F5 /* FirebaseFirestore */; };
 		6F17877830BD064300E546F5 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 6F17877730BD064300E546F5 /* FirebaseStorage */; };
 		6F17877B30BD06D900E546F5 /* GooglePlacesSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 6F17877A30BD06D900E546F5 /* GooglePlacesSwift */; };
+		6F1787CC30BF344A00E546F5 /* AGENTS.md in Resources */ = {isa = PBXBuildFile; fileRef = 6F1787CB30BF344A00E546F5 /* AGENTS.md */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		6F17874430BCD69E00E546F5 /* ReceiptRally.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ReceiptRally.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6F1787CB30BF344A00E546F5 /* AGENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AGENTS.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -41,6 +43,7 @@
 		6F17873B30BCD69E00E546F5 = {
 			isa = PBXGroup;
 			children = (
+				6F1787CB30BF344A00E546F5 /* AGENTS.md */,
 				6F17874630BCD69E00E546F5 /* ReceiptRally */,
 				6F17874530BCD69E00E546F5 /* Products */,
 			);
@@ -123,6 +126,7 @@
 		6F17874230BCD69E00E546F5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
+				6F1787CC30BF344A00E546F5 /* AGENTS.md in Resources */,
 			);
 		};
 /* End PBXResourcesBuildPhase section */

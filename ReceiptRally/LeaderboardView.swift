@@ -6,15 +6,6 @@
 import SwiftUI
 import FirebaseFirestore
 
-enum LeaderboardMetric: String, CaseIterable, Identifiable {
-    case receiptCount = "Receipts"
-    case totalAmount = "Amount Spent"
-
-    var id: String {
-        return rawValue
-    }
-}
-
 enum SortDirection: String, CaseIterable, Identifiable {
     case descending = "Highest First"
     case ascending = "Lowest First"
@@ -34,20 +25,11 @@ struct LeaderboardRow: Identifiable {
 struct LeaderboardView: View {
     @FirestoreQuery(collectionPath: "purchases") private var purchases: [Purchase]
     @FirestoreQuery(collectionPath: "users") private var players: [Player]
-    @State private var metric: LeaderboardMetric = .receiptCount
     @State private var sortDirection: SortDirection = .descending
 
     var body: some View {
         NavigationStack {
             VStack {
-                Picker("Sort by", selection: $metric) {
-                    ForEach(LeaderboardMetric.allCases) { metric in
-                        Text(metric.rawValue).tag(metric)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-
                 Picker("Order", selection: $sortDirection) {
                     ForEach(SortDirection.allCases) { direction in
                         Text(direction.rawValue).tag(direction)
@@ -127,12 +109,10 @@ struct LeaderboardView: View {
             rowsByUID[uid] = row
         }
         return rowsByUID.values.sorted { first, second in
-            let firstValue = metric == .receiptCount ? Double(first.receiptCount) : first.totalAmount
-            let secondValue = metric == .receiptCount ? Double(second.receiptCount) : second.totalAmount
             if sortDirection == .descending {
-                return firstValue > secondValue
+                return first.totalAmount > second.totalAmount
             } else {
-                return firstValue < secondValue
+                return first.totalAmount < second.totalAmount
             }
         }
     }
