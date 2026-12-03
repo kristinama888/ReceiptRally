@@ -19,7 +19,7 @@ struct ContentView: View {
             if !authChecked {
                 ProgressView() // a spinner, shown for a moment while Firebase checks
             } else if signedIn {
-                ListView() // Part 7 changes this line to MainTabView()
+                MainTabView()
             } else {
                 LoginView()
             }

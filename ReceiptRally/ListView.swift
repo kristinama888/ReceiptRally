@@ -10,35 +10,39 @@ import FirebaseAuth
 import FirebaseFirestore
 
 struct ListView: View {
-    // The R in CRUD. Fills the array with every document in "teams" and keeps it up to date:
-    // when ANY user on ANY device adds, changes, or deletes a team, this list changes by itself.
-    @FirestoreQuery(collectionPath: "teams") private var teams: [Team]
+    // The R in CRUD. Fills the array with every document in "purchases" and keeps it up to date:
+    // when ANY user on ANY device adds, changes, or deletes a purchase, this list changes by itself.
+    @FirestoreQuery(collectionPath: "purchases") private var purchases: [Purchase]
     @State private var sheetIsPresented = false
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(teams) { team in
+                ForEach(purchases) { purchase in
                     NavigationLink {
-                        DetailView(team: team) // tap a row → edit that team
+                        DetailView(purchase: purchase) // tap a row → edit that purchase
                     } label: {
                         VStack(alignment: .leading) {
-                            Text(team.name)
+                            Text(purchase.storeName)
                                 .font(.title2)
-                            Text(team.university)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            HStack {
+                                Text(purchase.amount, format: .currency(code: "USD"))
+                                Spacer()
+                                Text(purchase.date.formatted(date: .abbreviated, time: .omitted))
+                            }
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                         }
                     }
                     .swipeActions {
                         Button("Delete", systemImage: "trash", role: .destructive) {
-                            deleteData(team)
+                            deleteData(purchase)
                         }
                     }
                 }
             }
             .listStyle(.plain)
-            .navigationTitle("Hackathon Teams:")
+            .navigationTitle("Purchases")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { // the left side of the bar
                     Button("Sign Out") {
@@ -53,22 +57,22 @@ struct ListView: View {
             }
             .sheet(isPresented: $sheetIsPresented) {
                 NavigationStack { // a sheet needs its own NavigationStack or its toolbar won't show
-                    DetailView(team: Team()) // a brand-new, blank team
+                    DetailView(purchase: Purchase()) // a brand-new, blank purchase
                 }
             }
         }
     }
 
-    func deleteData(_ team: Team) {
-        guard let id = team.id else {
-            print("😡 ERROR: Tried to delete a team that has no id.")
+    func deleteData(_ purchase: Purchase) {
+        guard let id = purchase.id else {
+            print("😡 ERROR: Tried to delete a purchase that has no id.")
             return
         }
         Task {
             do {
-                try await Firestore.firestore().collection("teams").document(id).delete()
+                try await Firestore.firestore().collection("purchases").document(id).delete()
             } catch {
-                print("😡 ERROR: Could not delete \(team.name). \(error.localizedDescription)")
+                print("😡 ERROR: Could not delete \(purchase.storeName). \(error.localizedDescription)")
             }
         }
     }
