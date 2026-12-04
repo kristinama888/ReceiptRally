@@ -45,7 +45,7 @@ When a photo is picked, Vision recognizes every line of text on the receipt. The
 
 ## Built With AI
 
-I built this app with Claude (Claude in Xcode and claude.ai), guided by an `AGENTS.md` file and plan mode so I could review each change before it was written. See my AI-use video: _insert finished video here_.
+I built this app with Claude (Claude in Xcode and claude.ai), guided by an `AGENTS.md` file and plan mode so I could review each change before it was written. See my AI-use video: https://youtu.be/HdJahkFMnoU
 
 ## Running It Yourself
 
