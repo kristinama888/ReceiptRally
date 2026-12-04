@@ -10,11 +10,11 @@ Demo Video: _insert link here_
 
 ## Screenshots
 
-<img width="1206" height="2622" alt="Screenshot iPhone 18 Pro 12-03-2026 at 10 52 44 PM" src="https://github.com/user-attachments/assets/eb432d71-41a1-4216-a7a1-3947ca36dcd8" />
-<img width="1206" height="2622" alt="Screenshot iPhone 18 Pro 12-03-2026 at 10 52 49 PM" src="https://github.com/user-attachments/assets/20890fe8-b4c0-49fe-b3ed-919986f10a57" />
-<img width="1206" height="2622" alt="Screenshot iPhone 18 Pro 12-03-2026 at 10 53 06 PM" src="https://github.com/user-attachments/assets/b83a0fef-ccff-4a02-bd5a-8641888d5080" />
-<img width="1206" height="2622" alt="Screenshot iPhone 18 Pro 12-03-2026 at 10 53 16 PM" src="https://github.com/user-attachments/assets/0c4889bd-feec-4ac6-90d5-b6dd48cf9cbe" />
-<img width="1206" height="2622" alt="Screenshot iPhone 18 Pro 12-03-2026 at 10 53 30 PM" src="https://github.com/user-attachments/assets/69f1cd0c-f962-4108-a42a-91c42f9e296b" />
+<img width="603" height="1311" alt="Screenshot iPhone 18 Pro 12-03-2026 at 10 52 44 PM" src="https://github.com/user-attachments/assets/eb432d71-41a1-4216-a7a1-3947ca36dcd8" />
+<img width="603" height="1311" alt="Screenshot iPhone 18 Pro 12-03-2026 at 10 52 49 PM" src="https://github.com/user-attachments/assets/20890fe8-b4c0-49fe-b3ed-919986f10a57" />
+<img width="603" height="1311" alt="Screenshot iPhone 18 Pro 12-03-2026 at 10 53 06 PM" src="https://github.com/user-attachments/assets/b83a0fef-ccff-4a02-bd5a-8641888d5080" />
+<img width="603" height="1311" alt="Screenshot iPhone 18 Pro 12-03-2026 at 10 53 16 PM" src="https://github.com/user-attachments/assets/0c4889bd-feec-4ac6-90d5-b6dd48cf9cbe" />
+<img width="603" height="1311" alt="Screenshot iPhone 18 Pro 12-03-2026 at 10 53 30 PM" src="https://github.com/user-attachments/assets/69f1cd0c-f962-4108-a42a-91c42f9e296b" />
 
 ## Features
 
