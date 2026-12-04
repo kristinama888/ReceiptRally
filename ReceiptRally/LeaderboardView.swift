@@ -26,16 +26,26 @@ struct LeaderboardView: View {
     @FirestoreQuery(collectionPath: "purchases") private var purchases: [Purchase]
     @FirestoreQuery(collectionPath: "users") private var players: [Player]
     @State private var sortDirection: SortDirection = .descending
+    @State private var timeFilter: TimeFilter = .allTime
 
     var body: some View {
         NavigationStack {
             VStack {
-                Picker("Order", selection: $sortDirection) {
-                    ForEach(SortDirection.allCases) { direction in
-                        Text(direction.rawValue).tag(direction)
+                HStack {
+                    Picker("Order", selection: $sortDirection) {
+                        ForEach(SortDirection.allCases) { direction in
+                            Text(direction.rawValue).tag(direction)
+                        }
                     }
+                    .pickerStyle(.menu)
+
+                    Picker("Time", selection: $timeFilter) {
+                        ForEach(TimeFilter.allCases) { filter in
+                            Text(filter.rawValue).tag(filter)
+                        }
+                    }
+                    .pickerStyle(.menu)
                 }
-                .pickerStyle(.menu)
 
                 List {
                     ForEach(Array(rankedRows.enumerated()), id: \.element.id) { index, row in
@@ -58,7 +68,7 @@ struct LeaderboardView: View {
             VStack(alignment: .leading) {
                 Text(row.name)
                     .bold()
-                Text("\(row.receiptCount) receipts")
+                Text(row.receiptCount == 1 ? "1 receipt" : "\(row.receiptCount) receipts")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -97,8 +107,14 @@ struct LeaderboardView: View {
     }
 
     var rankedRows: [LeaderboardRow] {
+        var filteredPurchases = purchases
+        if let cutoffDate = timeFilter.cutoffDate {
+            filteredPurchases = filteredPurchases.filter { purchase in
+                return purchase.date >= cutoffDate
+            }
+        }
         var rowsByUID: [String: LeaderboardRow] = [:]
-        for purchase in purchases {
+        for purchase in filteredPurchases {
             guard let uid = purchase.ownerUID else {
                 continue
             }

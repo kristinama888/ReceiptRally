@@ -8,6 +8,7 @@
 import SwiftUI
 import PhotosUI
 import MapKit
+import CoreLocation
 import FirebaseAuth
 import FirebaseFirestore
 import FirebaseStorage
@@ -19,6 +20,12 @@ struct DetailView: View {
     @State var purchase: Purchase
     @State private var selectedPhoto: PhotosPickerItem? // Part 5: the photo the user picked
     @State private var isUploading = false // Part 5: true while a photo is on its way to Cloud Storage
+    @State private var amountWasFilledFromReceipt = false // Part 7: true right after Vision fills the amount
+    @State private var noTotalFound = false // Part 7: true when Vision couldn't find a total to fill in
+    @State private var noDateFoundOnReceipt = false // Part 7: true when Vision couldn't find a date on the receipt
+    @State private var dateFoundOnReceipt = false // Part 7: true when Vision found a date (field still isn't auto-filled)
+    @State private var addressWasFilledFromReceipt = false // Part 7: true right after Vision fills the address
+    @State private var storeNameWasFilledFromReceipt = false // Part 7: true right after Vision fills the store name
     @State private var cameraPosition: MapCameraPosition = .automatic // Part 6: the part of the world the map shows
     @Environment(\.dismiss) private var dismiss
 
@@ -31,6 +38,11 @@ struct DetailView: View {
                     .textFieldStyle(.roundedBorder)
                     .padding(.bottom)
 
+                if storeNameWasFilledFromReceipt {
+                    Text("Filled from receipt, please check it")
+                        .font(.caption)
+                }
+
                 Text("Amount:")
                     .bold()
                 // TextField(_:value:format:) binds straight to a Double using a format style,
@@ -41,9 +53,29 @@ struct DetailView: View {
                     .textFieldStyle(.roundedBorder)
                     .padding(.bottom)
 
+                if amountWasFilledFromReceipt {
+                    Text("Filled from receipt, please check it")
+                        .font(.caption)
+                }
+
+                if noTotalFound {
+                    Text("No total found, please manually enter total")
+                        .font(.caption)
+                }
+
                 // displayedComponents: .date hides the time picker, since a purchase only needs a date.
                 DatePicker("Date", selection: $purchase.date, displayedComponents: .date)
                     .padding(.bottom)
+
+                if dateFoundOnReceipt {
+                    Text("Date found on receipt, please verify")
+                        .font(.caption)
+                }
+
+                if noDateFoundOnReceipt {
+                    Text("Please enter date of purchase manually")
+                        .font(.caption)
+                }
 
                 // Part 6: the store location comes from a place search, not from typing
                 Text("Location:")
@@ -60,6 +92,11 @@ struct DetailView: View {
                         showOnMap()
                     }
                     .buttonStyle(.glassProminent)
+                }
+
+                if addressWasFilledFromReceipt {
+                    Text("Filled from receipt, please check it")
+                        .font(.caption)
                 }
 
                 if purchase.latitude != 0.0 || purchase.longitude != 0.0 { // only show a map once we have a location
@@ -149,8 +186,68 @@ struct DetailView: View {
                 }
                 // Part 7: read the receipt's text with Vision, then fill in the total if we found one
                 let lines = await getText(from: data)
-                if let total = findTotal(in: lines) {
-                    purchase.amount = total
+                // A new photo was picked: reset any field Vision filled in last time, so a photo
+                // with nothing readable doesn't leave behind values read from a different receipt.
+                if storeNameWasFilledFromReceipt {
+                    purchase.storeName = ""
+                    storeNameWasFilledFromReceipt = false
+                }
+                if amountWasFilledFromReceipt {
+                    purchase.amount = 0
+                    amountWasFilledFromReceipt = false
+                }
+                if addressWasFilledFromReceipt {
+                    purchase.storeAddress = ""
+                    purchase.latitude = 0
+                    purchase.longitude = 0
+                    addressWasFilledFromReceipt = false
+                }
+                if dateFoundOnReceipt {
+                    purchase.date = Date()
+                    dateFoundOnReceipt = false
+                }
+                if purchase.storeName.isEmpty {
+                    if let storeName = findStoreName(in: lines) {
+                        purchase.storeName = storeName
+                        storeNameWasFilledFromReceipt = true
+                    }
+                }
+                if purchase.amount == 0 {
+                    if let total = findTotal(in: lines) {
+                        purchase.amount = total
+                        amountWasFilledFromReceipt = true
+                        noTotalFound = false
+                    } else {
+                        noTotalFound = true
+                    }
+                }
+                if Calendar.current.isDateInToday(purchase.date) {
+                    if let foundDate = findDate(in: lines) {
+                        purchase.date = foundDate
+                        dateFoundOnReceipt = true
+                        noDateFoundOnReceipt = false
+                    } else {
+                        dateFoundOnReceipt = false
+                        noDateFoundOnReceipt = true
+                    }
+                }
+                if purchase.storeAddress.isEmpty {
+                    if let address = findAddress(in: lines) {
+                        purchase.storeAddress = address
+                        addressWasFilledFromReceipt = true
+                        do {
+                            let placemarks = try await CLGeocoder().geocodeAddressString(address)
+                            if let location = placemarks.first?.location {
+                                purchase.latitude = location.coordinate.latitude
+                                purchase.longitude = location.coordinate.longitude
+                                showOnMap()
+                            } else {
+                                print("😡 ERROR: Geocoding \(address) returned no usable location.")
+                            }
+                        } catch {
+                            print("😡 ERROR: Could not find the map location for \(address). \(error.localizedDescription)")
+                        }
+                    }
                 }
                 // Each photo gets its own file name inside a "purchases" folder in Cloud Storage
                 let photoReference = Storage.storage().reference().child("purchases/\(UUID().uuidString).jpg")

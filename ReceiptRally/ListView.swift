@@ -9,16 +9,45 @@ import SwiftUI
 import FirebaseAuth
 import FirebaseFirestore
 
+enum ReceiptSortOption: String, CaseIterable, Identifiable {
+    case dateNewest = "Newest First"
+    case amountHighest = "Highest Amount"
+    case amountLowest = "Lowest Amount"
+
+    var id: String {
+        return rawValue
+    }
+}
+
 struct ListView: View {
     // The R in CRUD. Fills the array with every document in "purchases" and keeps it up to date:
     // when ANY user on ANY device adds, changes, or deletes a purchase, this list changes by itself.
-    @FirestoreQuery(collectionPath: "purchases") private var purchases: [Purchase]
+    @FirestoreQuery(collectionPath: "purchases", predicates: [.whereField("ownerUID", isEqualTo: Auth.auth().currentUser?.uid ?? "")]) private var purchases: [Purchase]
     @State private var sheetIsPresented = false
+    @State private var sortOption: ReceiptSortOption = .dateNewest
+    @State private var timeFilter: TimeFilter = .allTime
 
     var body: some View {
         NavigationStack {
+            HStack {
+                Picker("Sort by", selection: $sortOption) {
+                    ForEach(ReceiptSortOption.allCases) { option in
+                        Text(option.rawValue).tag(option)
+                    }
+                }
+                .pickerStyle(.menu)
+
+                Picker("Time", selection: $timeFilter) {
+                    ForEach(TimeFilter.allCases) { filter in
+                        Text(filter.rawValue).tag(filter)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
+            .padding(.horizontal)
+
             List {
-                ForEach(purchases) { purchase in
+                ForEach(visiblePurchases) { purchase in
                     NavigationLink {
                         DetailView(purchase: purchase) // tap a row → edit that purchase
                     } label: {
@@ -82,6 +111,29 @@ struct ListView: View {
             try Auth.auth().signOut() // ContentView is listening, so it switches to LoginView
         } catch {
             print("😡 ERROR: Could not sign out. \(error.localizedDescription)")
+        }
+    }
+
+    var visiblePurchases: [Purchase] {
+        var filtered = purchases
+        if let cutoffDate = timeFilter.cutoffDate {
+            filtered = filtered.filter { purchase in
+                return purchase.date >= cutoffDate
+            }
+        }
+        switch sortOption {
+        case .dateNewest:
+            return filtered.sorted { first, second in
+                return first.date > second.date
+            }
+        case .amountHighest:
+            return filtered.sorted { first, second in
+                return first.amount > second.amount
+            }
+        case .amountLowest:
+            return filtered.sorted { first, second in
+                return first.amount < second.amount
+            }
         }
     }
 }

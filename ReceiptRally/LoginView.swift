@@ -21,7 +21,7 @@ struct LoginView: View {
 
     var body: some View {
         VStack {
-            Image("logo") // add an image named "logo" to the Assets catalog
+            Image("Receipt Rally")
                 .resizable()
                 .scaledToFit()
 

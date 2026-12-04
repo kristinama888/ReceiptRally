@@ -18,6 +18,7 @@ struct MainTabView: View {
                 PurchaseMapView()
             }
         }
+        .tint(.indigo)
     }
 }
 

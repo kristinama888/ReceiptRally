@@ -5,6 +5,7 @@
 
 import SwiftUI
 import MapKit
+import FirebaseAuth
 import FirebaseFirestore
 
 struct StoreSpending: Identifiable {
@@ -20,7 +21,7 @@ struct StoreCluster: Identifiable {
 }
 
 struct PurchaseMapView: View {
-    @FirestoreQuery(collectionPath: "purchases") private var purchases: [Purchase]
+    @FirestoreQuery(collectionPath: "purchases", predicates: [.whereField("ownerUID", isEqualTo: Auth.auth().currentUser?.uid ?? "")]) private var purchases: [Purchase]
     @State private var cameraPosition: MapCameraPosition = .automatic
     @State private var visibleRegion: MKCoordinateRegion? // the part of the map currently on screen
 
@@ -34,7 +35,7 @@ struct PurchaseMapView: View {
                 }
                 .annotationTitles(.hidden) // the title above is for VoiceOver only; the price is already inside storeBubble
             }
-            .onMapCameraChange(frequency: .continuous) { context in
+            .onMapCameraChange(frequency: .onEnd) { context in
                 visibleRegion = context.region
             }
             .toolbar {
@@ -76,9 +77,14 @@ struct PurchaseMapView: View {
     var storeSpending: [StoreSpending] {
         var totalsByStore: [String: StoreSpending] = [:]
         for purchase in mappablePurchases {
-            var entry = totalsByStore[purchase.storeName] ?? StoreSpending(id: purchase.storeName, coordinate: purchase.coordinate, totalAmount: 0)
+            // Group by name AND rounded coordinate, so two different locations sharing a store
+            // name (like two different Starbucks) get their own bubble instead of merging.
+            let roundedLatitude = (purchase.latitude * 10000).rounded() / 10000
+            let roundedLongitude = (purchase.longitude * 10000).rounded() / 10000
+            let key = "\(purchase.storeName)|\(roundedLatitude)|\(roundedLongitude)"
+            var entry = totalsByStore[key] ?? StoreSpending(id: key, coordinate: purchase.coordinate, totalAmount: 0)
             entry.totalAmount += purchase.amount
-            totalsByStore[purchase.storeName] = entry
+            totalsByStore[key] = entry
         }
         return Array(totalsByStore.values)
     }
