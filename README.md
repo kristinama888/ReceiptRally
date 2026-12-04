@@ -6,7 +6,7 @@ Receipt Rally is a social spending challenge for iOS. Friends log purchases with
 
 ## Demo Video
 
-Demo Video: _insert link here_
+Demo Video: https://youtube.com/shorts/bKtguLLKBiU?feature=share
 
 ## Screenshots
 
